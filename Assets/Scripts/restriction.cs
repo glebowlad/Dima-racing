@@ -15,6 +15,6 @@ public class restriction : MonoBehaviour
     private void OnTriggerExit(Collider other)
     {
         col.isTrigger = false;
-        meshRend.enabled = false;
+        meshRend.enabled = true;
     }
 }
