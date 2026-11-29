@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -6,39 +5,40 @@ public class aiPath : MonoBehaviour
 {
     public List<Transform> points;
     public List<CarAI> cars;
-    private Transform targetPoint;
-    private int pointIndex=0;
 
-    // Start is called before the first frame update
+    private Dictionary<CarAI, int> carIndices = new Dictionary<CarAI, int>();
+
     void Start()
     {
-        targetPoint = points[pointIndex];
+        if (points == null || points.Count == 0) return;
+
         foreach (CarAI car in cars)
         {
-            car.CustomDestination = targetPoint;
-            car.Invoke(nameof(CarAI.CustomPath),Random.Range(0.2f,0.5f));
-
+            carIndices[car] = 0;
+            car.Patrol = false; // Отключаем случайное патрулирование
+            car.CustomPath(points[0]); // Сразу задаем первую цель
         }
-
     }
 
-    // Update is called once per frame
     void Update()
     {
         foreach (CarAI car in cars)
         {
-           // car.CustomPath(targetPoint);
+            int index = carIndices[car];
+            Transform target = points[index];
 
-            if (Vector3.Distance(targetPoint.position, car.transform.position) <= 10f)
-        {
-            pointIndex++;
-            if (pointIndex >= points.Count)
-            { pointIndex = 0; }
+            // Проверяем дистанцию до текущей цели именно этой машины
+            if (Vector3.Distance(target.position, car.transform.position) <= 10f)
+            {
+                index++;
+                if (index >= points.Count)
+                {
+                    index = 0;
+                }
 
-            targetPoint = points[pointIndex];
-            car.CustomPath(targetPoint);
+                carIndices[car] = index;
+                car.CustomPath(points[index]);
+            }
         }
-        }
-        
     }
 }

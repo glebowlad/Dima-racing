@@ -182,27 +182,24 @@ public class CarAI : MonoBehaviour
 
     public void CustomPath(Transform destination)
     {
+        CustomDestination = destination; // Обязательно запоминаем новую цель!
         isCalculatingPath = true;
         NavMeshPath path = new NavMeshPath();
-        Vector3 sourcePosition = (waypoints.Count == 0) ? carFront.position : waypoints[waypoints.Count - 1];
 
+        // Всегда строим путь от ТЕКУЩЕЙ позиции машины, а не от старых точек
         if (NavMesh.SamplePosition(destination.position, out NavMeshHit hit, 50f, NavMeshLayerMask))
         {
-            if (NavMesh.CalculatePath(sourcePosition, hit.position, NavMeshLayerMask, path) && path.status == NavMeshPathStatus.PathComplete)
+            if (NavMesh.CalculatePath(carFront.position, hit.position, NavMeshLayerMask, path) && path.status == NavMeshPathStatus.PathComplete)
             {
-                // Очищаем старый путь, если едем к конкретной кастомной точке, чтобы не наслаивать маршруты
-                if (waypoints.Count == 0 || Vector3.Distance(waypoints.Last(), hit.position) > 5f)
-                {
-                    waypoints.Clear();
-                    currentWayPoint = 0;
-                }
-
+                waypoints.Clear();
+                currentWayPoint = 0;
                 waypoints.AddRange(path.corners.ToList());
                 debug("Custom Path generated successfully", false);
             }
         }
         isCalculatingPath = false;
     }
+
 
     private void ApplyBrakes()
     {
