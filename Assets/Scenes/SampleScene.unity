@@ -10544,6 +10544,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Sign_free_obs (7)
       objectReference: {fileID: 0}
+    - target: {fileID: 6156632962304447296, guid: fca05fc86b15f0d4da25ed7793db4384, type: 3}
+      propertyPath: m_Layer
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6790040258192755194, guid: fca05fc86b15f0d4da25ed7793db4384, type: 3}
       propertyPath: m_RootOrder
       value: 1
@@ -11696,6 +11700,7 @@ MonoBehaviour:
   ghostDuration: 3
   normalLayerName: Car
   ghostLayerName: GhostCar
+  miniMapLayer: miniMap
 --- !u!1 &776336108
 GameObject:
   m_ObjectHideFlags: 0
@@ -15894,6 +15899,7 @@ MonoBehaviour:
   ghostDuration: 3
   normalLayerName: Car
   ghostLayerName: GhostCar
+  miniMapLayer: miniMap
 --- !u!1 &5534399179648492996
 GameObject:
   m_ObjectHideFlags: 0

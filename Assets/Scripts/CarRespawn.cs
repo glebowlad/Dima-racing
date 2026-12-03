@@ -12,11 +12,13 @@ public class CarRespawn : MonoBehaviour
     [Header("Настройки слоев")]
     public string normalLayerName = "Car";      // Обычный слой машины
     public string ghostLayerName = "GhostCar";  // Слой призрака (без коллизий с другими авто)
+    public string miniMapLayer= "miniMap";
+    private int miniMapLayerIndex;
+    private int normalLayer;
+    private int ghostLayer;
 
     private Rigidbody rb;
     private float stuckTimer = 0f;
-    private int normalLayer;
-    private int ghostLayer;
     private Coroutine ghostCoroutine;
 
     void Start()
@@ -24,14 +26,11 @@ public class CarRespawn : MonoBehaviour
         rb = GetComponent<Rigidbody>();
 
         // Получаем индексы слоев по их именам
+        miniMapLayerIndex = LayerMask.NameToLayer(miniMapLayer);
         normalLayer = LayerMask.NameToLayer(normalLayerName);
         ghostLayer = LayerMask.NameToLayer(ghostLayerName);
 
-        // Проверка на случай опечатки в названии слоя
-        if (normalLayer == -1 || ghostLayer == -1)
-        {
-            Debug.LogError("Ошибка! Проверьте, что слои '" + normalLayerName + "' и '" + ghostLayerName + "' созданы в настройках Unity!");
-        }
+       
     }
 
     void Update()
@@ -122,6 +121,8 @@ public class CarRespawn : MonoBehaviour
         obj.layer = newLayer;
         foreach (Transform child in obj.transform)
         {
+            if (child.gameObject.layer == miniMapLayerIndex)
+                return;
             SetLayerRecursively(child.gameObject, newLayer);
         }
     }
