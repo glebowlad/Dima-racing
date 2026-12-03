@@ -12290,7 +12290,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1070284544}
   - component: {fileID: 1070284543}
-  - component: {fileID: 1070284542}
   m_Layer: 0
   m_Name: MiniMapCamera
   m_TagString: Untagged
@@ -12298,14 +12297,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!81 &1070284542
-AudioListener:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1070284541}
-  m_Enabled: 1
 --- !u!20 &1070284543
 Camera:
   m_ObjectHideFlags: 0
@@ -14249,7 +14240,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1861374511}
   - component: {fileID: 1861374509}
-  - component: {fileID: 1861374510}
   m_Layer: 7
   m_Name: secondaryCamera
   m_TagString: Untagged
@@ -14300,14 +14290,6 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!81 &1861374510
-AudioListener:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1861374508}
-  m_Enabled: 1
 --- !u!4 &1861374511
 Transform:
   m_ObjectHideFlags: 0
