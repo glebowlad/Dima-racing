@@ -15,20 +15,20 @@ public class FinishTrigger : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (other.tag == "Player"  )
-        {
             opener.meshRend.enabled = false;
             opener.col.isTrigger = true;
-            lapTime = LapTimeManager.SecCount;
-            LapTimeManager.SecCount = 0;
-            LapCounter.CurrentLap++;
-            if (lapTime < bestTime)
-            {
-                bestTime = lapTime;
-                lapTimeManager.SetBestTime(bestTime);
-                PlayerPrefs.SetFloat("best", bestTime);
-                 PlayerPrefs.Save();
-            }
-        }
+                if (other.tag == "Player"  )
+                {
+                    lapTime = LapTimeManager.SecCount;
+                    LapTimeManager.SecCount = 0;
+                    LapCounter.CurrentLap++;
+                    if (lapTime < bestTime)
+                    {
+                        bestTime = lapTime;
+                        lapTimeManager.SetBestTime(bestTime);
+                        PlayerPrefs.SetFloat("best", bestTime);
+                         PlayerPrefs.Save();
+                    }
+                }
     }
 }

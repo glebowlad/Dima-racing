@@ -1,3 +1,5 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class StuckRespawn : MonoBehaviour
@@ -6,13 +8,49 @@ public class StuckRespawn : MonoBehaviour
     public Transform[] waypoints; // Сюда перетащите все путевые точки по порядку
     public float stuckTimeLimit = 4f;
     public float minSpeedThreshold = 0.5f; // Порог скорости вместо строгого нуля
+    public float ghostDuration = 3f; // Длительность режима призрака
+
+    [Header("Настройки слоев")]
+    public string normalLayerName = "Car";
+    public string ghostLayerName = "GhostCar";
+
+    [Header("Визуал режима призрака")]
+    [Range(0.1f, 0.9f)]
+    public float ghostAlpha = 0.4f; // Ровная полупрозрачность на время действия режима
+    public Renderer[] carRenderers; // Если оставить пустым, скрипт найдет все рендереры сам
 
     private Rigidbody rb;
     private float stuckTimer = 0f;
+    private int normalLayer;
+    private int ghostLayer;
+    private Coroutine ghostCoroutine;
+    private List<Material> carMaterials = new List<Material>();
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
+
+        normalLayer = LayerMask.NameToLayer(normalLayerName);
+        ghostLayer = LayerMask.NameToLayer(ghostLayerName);
+
+        if (normalLayer == -1 || ghostLayer == -1)
+        {
+            Debug.LogError("Ошибка! Проверьте, что слои '" + normalLayerName + "' и '" + ghostLayerName + "' созданы в настройках Unity!");
+        }
+
+        // Автоматически собираем все рендереры машины, если не заданы вручную
+        if (carRenderers == null || carRenderers.Length == 0)
+        {
+            carRenderers = GetComponentsInChildren<Renderer>();
+        }
+
+        foreach (Renderer rend in carRenderers)
+        {
+            if (rend != null)
+            {
+                carMaterials.AddRange(rend.materials);
+            }
+        }
     }
 
     void Update()
@@ -26,7 +64,7 @@ public class StuckRespawn : MonoBehaviour
         // Также проверяем, не перевернулась ли машина на крышу/бок
         bool isFlipped = Vector3.Dot(transform.up, Vector3.up) < 0.3f;
 
-        if ((isTryingToMove&& isNotMoving) || isFlipped)
+        if ((isTryingToMove && isNotMoving) || isFlipped)
         {
             stuckTimer += Time.deltaTime;
 
@@ -79,5 +117,57 @@ public class StuckRespawn : MonoBehaviour
         }
 
         stuckTimer = 0f;
+
+        // 5. Запускаем режим призрака
+        if (ghostLayer != -1 && normalLayer != -1)
+        {
+            if (ghostCoroutine != null)
+            {
+                StopCoroutine(ghostCoroutine);
+            }
+            ghostCoroutine = StartCoroutine(ActivateGhostMode());
+        }
+    }
+
+    private IEnumerator ActivateGhostMode()
+    {
+        // Включаем слой призрака и делаем машину ровно полупрозрачной
+        SetLayerRecursively(gameObject, ghostLayer);
+        SetMaterialsAlpha(ghostAlpha);
+
+        // Ждем 3 секунды без мигания
+        yield return new WaitForSeconds(ghostDuration);
+
+        // Возвращаем полную видимость и обычный слой
+        SetMaterialsAlpha(1f);
+        SetLayerRecursively(gameObject, normalLayer);
+    }
+
+    private void SetMaterialsAlpha(float alpha)
+    {
+        foreach (Material mat in carMaterials)
+        {
+            if (mat != null && mat.HasProperty("_Color"))
+            {
+                Color c = mat.color;
+                c.a = alpha;
+                mat.color = c;
+            }
+            else if (mat != null && mat.HasProperty("_BaseColor"))
+            {
+                Color c = mat.GetColor("_BaseColor");
+                c.a = alpha;
+                mat.SetColor("_BaseColor", c);
+            }
+        }
+    }
+
+    private void SetLayerRecursively(GameObject obj, int newLayer)
+    {
+        obj.layer = newLayer;
+        foreach (Transform child in obj.transform)
+        {
+            SetLayerRecursively(child.gameObject, newLayer);
+        }
     }
 }
